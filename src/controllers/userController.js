@@ -58,8 +58,6 @@ export const registerUser = async (req, res) => {
   }
 };
 
-
-
 export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -139,7 +137,31 @@ export const viewProfile = async (req, res) => {
   }
 };
 
-export const updateProfile = async (req, res) => {};
+export const updateProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select("-password");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    const { username, email } = req.body;
+    if (email) {
+      return res.status(400).json({ message: "Email cannot be updated" });
+    }
+    user.username = username || user.username;
+    await user.save();
+    return res.status(200).json({
+      message: "User profile updated successfully",
+      user,
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal Server Error",
+      error: error.message,
+    });
+}
+
+};
 
 export const changePassword = async (req, res) => {};
 
